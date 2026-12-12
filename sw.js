@@ -1,8 +1,8 @@
-// Offline support. Every file is cached on first visit. Afterwards the cached
-// copy is served at once and refreshed from the network in the background,
-// so a changed file (a new recording, say) shows up on the next launch.
-// Bump VERSION to force every phone to drop the old cache.
-const VERSION = 'v2';
+// Offline support. Page, code and data are fetched from the network first and
+// fall back to the cache only when offline, so a new version shows up on the
+// next launch. Audio is served from the cache first and refreshed in the
+// background. Bump VERSION to force every phone to drop the old cache.
+const VERSION = 'v3';
 const CACHE = `otiyot-${VERSION}`;
 
 const LETTER_IDS = ['alef', 'bet', 'gimel', 'dalet', 'he', 'vav', 'zayin', 'het',
@@ -17,7 +17,7 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 
@@ -31,13 +31,28 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  const network = fetch(event.request).then(async (res) => {
-    if (res.ok) await caches.open(CACHE).then((c) => c.put(event.request, res.clone()));
+
+  // Skip the browser's HTTP cache so a fresh deploy is seen right away.
+  const network = fetch(event.request, { cache: 'no-cache' }).then(async (res) => {
+    if (res.ok) {
+      const copy = res.clone();
+      await caches.open(CACHE).then((c) => c.put(event.request, copy));
+    }
     return res;
   });
-  event.waitUntil(network.catch(() => {}));
+
+  if (url.pathname.includes('/audio/')) {
+    // Audio: cache first, refresh in the background.
+    event.waitUntil(network.catch(() => {}));
+    event.respondWith(
+      caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || network),
+    );
+    return;
+  }
+
+  // Everything else: network first, cache when offline.
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true })
-      .then((cached) => cached || network),
+    network.catch(() => caches.match(event.request, { ignoreSearch: true })
+      .then((cached) => cached || Response.error())),
   );
 });
