@@ -1,0 +1,185 @@
+:root {
+  --bg: #f4f1ea;
+  --ink: #23262f;
+  --muted: #6b7080;
+  --accent: #3b5bdb;
+  --back-1: #4c6ef5;
+  --back-2: #7950f2;
+  --face: #ffffff;
+  --sound: #fff4e0;
+  --match: #2f9e44;
+  --gap: 10px;
+  --card: 80px;
+  --cols: 3;
+  --rows: 4;
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  touch-action: manipulation;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 14px 4px;
+}
+
+.top h1 { margin: 0; font-size: 1.35rem; }
+
+.stats { display: flex; gap: 14px; color: var(--muted); font-size: 0.95rem; }
+.stats b { color: var(--ink); }
+
+.controls { display: flex; gap: 8px; width: 100%; }
+
+select, .btn {
+  font: inherit;
+  font-size: 1rem;
+  border-radius: 12px;
+  border: 2px solid var(--accent);
+  background: #fff;
+  color: var(--accent);
+  padding: 8px 12px;
+}
+select { flex: 1; }
+.btn { font-weight: 600; cursor: pointer; }
+.btn.primary { background: var(--accent); color: #fff; padding: 10px 22px; }
+
+.board {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--card));
+  grid-auto-rows: calc(var(--card) * 1.15);
+  gap: var(--gap);
+  justify-content: center;
+  align-content: center;
+  padding: 8px 12px 16px;
+}
+
+.card {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: none;
+  perspective: 700px;
+  cursor: pointer;
+}
+
+.card .inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease;
+}
+.card.up .inner, .card.matched .inner { transform: rotateY(180deg); }
+
+.card .side {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.card .back {
+  background: linear-gradient(135deg, var(--back-1), var(--back-2));
+  color: rgba(255, 255, 255, 0.85);
+  font-size: calc(var(--card) * 0.42);
+  font-weight: 700;
+}
+
+.card .front {
+  transform: rotateY(180deg);
+  background: var(--face);
+}
+
+.card.sound .front { background: var(--sound); }
+
+.card .letter {
+  font-size: calc(var(--card) * 0.7);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.card .speaker { width: 48%; height: auto; color: #e8590c; }
+
+.card .caption {
+  font-size: calc(var(--card) * 0.2);
+  color: var(--muted);
+  margin-top: 4px;
+  min-height: 1em;
+}
+
+.card.matched .front { box-shadow: 0 0 0 3px var(--match), 0 3px 8px rgba(0, 0, 0, 0.15); }
+.card.playing .speaker { animation: pulse 0.5s ease-in-out infinite alternate; }
+.card.wrong .front { animation: shake 0.35s ease; }
+
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+@keyframes shake {
+  0%, 100% { translate: 0; }
+  25% { translate: -5px; }
+  75% { translate: 5px; }
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 22, 30, 0.45);
+  z-index: 10;
+}
+.overlay.show { display: flex; }
+
+.panel {
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px 28px;
+  text-align: center;
+  min-width: 240px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.panel h2 { margin: 4px 0 8px; }
+.panel .big { font-size: 3rem; margin: 0; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card .inner { transition: none; }
+  .card.playing .speaker, .card.wrong .front { animation: none; }
+}

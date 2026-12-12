@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3b5bdb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="זיכרון אותיות">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>זיכרון אותיות</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>זיכרון אותיות</h1>
+    <div class="stats" aria-live="polite">
+      <span>מהלכים: <b id="moves">0</b></span>
+      <span>זוגות: <b id="pairs">0</b>/<b id="total">0</b></span>
+    </div>
+    <div class="controls">
+      <label class="level">
+        <span class="sr-only">רמת קושי</span>
+        <select id="level" aria-label="רמת קושי">
+          <option value="6">קל · 6 זוגות</option>
+          <option value="8">בינוני · 8 זוגות</option>
+          <option value="10">קשה · 10 זוגות</option>
+        </select>
+      </label>
+      <button id="restart" class="btn" type="button">משחק חדש</button>
+    </div>
+  </header>
+
+  <main id="board" class="board" aria-label="לוח המשחק"></main>
+
+  <div id="loading" class="overlay show" role="status">
+    <div class="panel"><p>טוען צלילים…</p></div>
+  </div>
+
+  <div id="win" class="overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="panel">
+      <p class="big" aria-hidden="true">🎉</p>
+      <h2 id="win-title">כל הכבוד!</h2>
+      <p id="win-text"></p>
+      <button id="again" class="btn primary" type="button">עוד משחק</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

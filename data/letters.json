@@ -1,0 +1,26 @@
+{
+  "letters": [
+    { "id": "alef",   "char": "א", "name": "אָלֶף",  "audio": "audio/alef.mp3" },
+    { "id": "bet",    "char": "ב", "name": "בֵּית",  "audio": "audio/bet.mp3" },
+    { "id": "gimel",  "char": "ג", "name": "גִּימֶל", "audio": "audio/gimel.mp3" },
+    { "id": "dalet",  "char": "ד", "name": "דָּלֶת", "audio": "audio/dalet.mp3" },
+    { "id": "he",     "char": "ה", "name": "הֵא",   "audio": "audio/he.mp3" },
+    { "id": "vav",    "char": "ו", "name": "וָו",   "audio": "audio/vav.mp3" },
+    { "id": "zayin",  "char": "ז", "name": "זַיִן", "audio": "audio/zayin.mp3" },
+    { "id": "het",    "char": "ח", "name": "חֵית",  "audio": "audio/het.mp3" },
+    { "id": "tet",    "char": "ט", "name": "טֵית",  "audio": "audio/tet.mp3" },
+    { "id": "yud",    "char": "י", "name": "יוּד",  "audio": "audio/yud.mp3" },
+    { "id": "kaf",    "char": "כ", "name": "כַּף",  "audio": "audio/kaf.mp3" },
+    { "id": "lamed",  "char": "ל", "name": "לָמֶד", "audio": "audio/lamed.mp3" },
+    { "id": "mem",    "char": "מ", "name": "מֵם",   "audio": "audio/mem.mp3" },
+    { "id": "nun",    "char": "נ", "name": "נוּן",  "audio": "audio/nun.mp3" },
+    { "id": "samekh", "char": "ס", "name": "סָמֶךְ", "audio": "audio/samekh.mp3" },
+    { "id": "ayin",   "char": "ע", "name": "עַיִן", "audio": "audio/ayin.mp3" },
+    { "id": "pe",     "char": "פ", "name": "פֵּא",  "audio": "audio/pe.mp3" },
+    { "id": "tsadi",  "char": "צ", "name": "צָדִי", "audio": "audio/tsadi.mp3" },
+    { "id": "kuf",    "char": "ק", "name": "קוּף",  "audio": "audio/kuf.mp3" },
+    { "id": "resh",   "char": "ר", "name": "רֵישׁ", "audio": "audio/resh.mp3" },
+    { "id": "shin",   "char": "ש", "name": "שִׁין", "audio": "audio/shin.mp3" },
+    { "id": "tav",    "char": "ת", "name": "תָּו",  "audio": "audio/tav.mp3" }
+  ]
+}
