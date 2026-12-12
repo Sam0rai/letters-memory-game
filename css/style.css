@@ -120,6 +120,29 @@ body {
 }
 .zone.letters { background: rgba(76, 110, 245, 0.1); }
 .zone.sounds { background: rgba(255, 146, 43, 0.13); }
+.zone { transition: box-shadow 0.25s ease; }
+/* One card is open on this side: its other cards wait for the next turn. */
+.zone.locked .card:not(.up):not(.matched) { opacity: 0.4; filter: grayscale(0.6); }
+.zone.locked .card { transition: opacity 0.25s ease, filter 0.25s ease; }
+/* The side to tap now. */
+.zone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.zone.letters::after { box-shadow: 0 0 0 4px var(--letter-2), 0 0 18px var(--letter-2); }
+.zone.sounds::after { box-shadow: 0 0 0 4px var(--sound-2), 0 0 18px var(--sound-2); }
+.zone.turn::after { opacity: 1; animation: glow 1.1s ease-in-out infinite alternate; }
+.zone.nudge { animation: nudge 0.5s ease; }
+@keyframes glow { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes nudge {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.03); }
+}
 
 .zone-tag {
   position: absolute;
@@ -371,7 +394,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .card .inner { transition: none; }
   .card.playing .speaker, .card.wrong .front, .card.matched.pop,
-  .stars .star.on, .win-stars .star { animation: none; }
+  .stars .star.on, .win-stars .star, .zone.turn::after, .zone.nudge { animation: none; }
   .mini-inner { animation: none; transform: rotateY(180deg); }
   .check { animation: none; }
 }

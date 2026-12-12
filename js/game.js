@@ -21,21 +21,13 @@ export function createGame(letters, pairCount, rand = Math.random) {
 }
 
 // Opens a card. Returns what happened so the page can react:
-// 'ignored' | 'opened' | 'swapped' | 'match' | 'miss'
-// 'swapped' means a second card from the same side was tapped: the first one
-// closes and the new one opens, with no move counted.
+// 'ignored' | 'locked' | 'opened' | 'match' | 'miss'
+// 'locked' means a second card from the same side was tapped: a turn is one
+// card from each side, so nothing happens until a card from the other side.
 export function flip(game, index) {
   const card = game.cards[index];
   if (!card || game.state === 'two' || card.up || card.matched) return 'ignored';
-  if (game.open.length === 1) {
-    const first = game.cards[game.open[0]];
-    if (first.kind === card.kind) {
-      first.up = false;
-      card.up = true;
-      game.open = [index];
-      return 'swapped';
-    }
-  }
+  if (lockedKind(game) === card.kind) return 'locked';
   card.up = true;
   game.open.push(index);
   if (game.open.length === 1) {
@@ -53,6 +45,11 @@ export function flip(game, index) {
   }
   game.state = 'two';
   return 'miss';
+}
+
+// The side that can't be opened right now: the side of the one open card.
+export function lockedKind(game) {
+  return game.state === 'one' ? game.cards[game.open[0]].kind : null;
 }
 
 // Turns a missed pair face down again.

@@ -1,4 +1,4 @@
-import { createGame, flip, hideOpen, isWon, inProgress } from './game.js';
+import { createGame, flip, hideOpen, isWon, inProgress, lockedKind } from './game.js';
 import { AudioBank } from './audio.js';
 
 const LEVEL_KEY = 'otiyot.level';
@@ -114,6 +114,7 @@ function newGame() {
   zones.sound.innerHTML = '';
   game.cards.forEach((card) => zones[card.kind].appendChild(renderCard(card)));
   renderStars();
+  updateTurn();
   layout();
 }
 
@@ -179,16 +180,43 @@ function onTap(index) {
     return;
   }
 
-  const before = game.open.slice();
   const result = flip(game, index);
   if (result === 'ignored') return;
+  if (result === 'locked') {
+    nudge(card.kind === 'letter' ? 'sound' : 'letter');
+    return;
+  }
 
-  if (result === 'swapped') setUp(before[0], false);
   setUp(index, true);
+  updateTurn();
   if (card.kind === 'sound') playName(card);
 
   if (result === 'match') onMatch(card);
   else if (result === 'miss') onMiss();
+}
+
+// After one card is open, its side is dimmed and the other side glows, so it
+// is clear where the next tap goes.
+function updateTurn() {
+  const locked = lockedKind(game);
+  for (const kind of ['letter', 'sound']) {
+    const zone = zones[kind].closest('.zone');
+    zone.classList.toggle('locked', locked === kind);
+    zone.classList.toggle('turn', !!locked && locked !== kind);
+    zones[kind].querySelectorAll('.card').forEach((el) => {
+      if (locked === kind) el.setAttribute('aria-disabled', 'true');
+      else el.removeAttribute('aria-disabled');
+    });
+  }
+}
+
+// A tap on the dimmed side: give the other side a little bounce.
+function nudge(kind) {
+  const zone = zones[kind].closest('.zone');
+  zone.classList.remove('nudge');
+  void zone.offsetWidth;
+  zone.classList.add('nudge');
+  setTimeout(() => zone.classList.remove('nudge'), 600);
 }
 
 function onMatch(card) {
@@ -216,6 +244,7 @@ function onMiss() {
   const wait = Math.max(MIN_MISS_MS, audio.remainingMs() + AFTER_SOUND_MS + 600);
   hideTimer = setTimeout(() => {
     hideOpen(game);
+    updateTurn();
     open.forEach((i) => {
       cardEl(i).classList.remove('wrong');
       setUp(i, false);

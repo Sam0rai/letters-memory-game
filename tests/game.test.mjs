@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createGame, flip, hideOpen, isWon, inProgress } from '../js/game.js';
+import { createGame, flip, hideOpen, isWon, inProgress, lockedKind } from '../js/game.js';
 
 const letters = JSON.parse(readFileSync(new URL('../data/letters.json', import.meta.url))).letters;
 assert.equal(letters.length, 22);
@@ -24,9 +24,11 @@ const L = g.cards.filter((c) => c.kind === 'letter');
 const S = g.cards.filter((c) => c.kind === 'sound');
 assert.ok(!inProgress(g));
 
-// two cards from the same side: the first closes, no move counted
-assert.equal(flip(g, L[0].index), 'opened');
-assert.equal(flip(g, L[1].index), 'swapped');
+// a second card from the same side is locked until the other side is opened
+assert.equal(lockedKind(g), null);
+assert.equal(flip(g, L[1].index), 'opened');
+assert.equal(lockedKind(g), 'letter');
+assert.equal(flip(g, L[0].index), 'locked');
 assert.equal(L[0].up, false);
 assert.equal(L[1].up, true);
 assert.equal(g.moves, 0);

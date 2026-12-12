@@ -2,7 +2,7 @@
 // fall back to the cache only when offline, so a new version shows up on the
 // next launch. Audio is served from the cache first and refreshed in the
 // background. Bump VERSION to force every phone to drop the old cache.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `otiyot-${VERSION}`;
 
 const LETTER_IDS = ['alef', 'bet', 'gimel', 'dalet', 'he', 'vav', 'zayin', 'het',
