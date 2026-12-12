@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="זיכרון אותיות">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>זיכרון אותיות</title>
-  <meta name="claude:search" content="A Hebrew alphabet memory game for phones. Players flip cards to match a Hebrew letter with a card that speaks the letter's name. A grid of blue cards on a warm background, with easy, medium and hard levels. Also known as a concentration or pairs matching game.">
+  <meta name="claude:search" content="A Hebrew alphabet memory game for phones. Players flip one card from the letters side and one from the sounds side to match a Hebrew letter with its spoken name. Blue letter cards and orange sound cards on a warm background, with stars that fill as pairs are found. Also known as a concentration or pairs matching game.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,36 +17,75 @@
 </head>
 <body>
   <header class="top">
-    <h1>זיכרון אותיות</h1>
-    <div class="stats" aria-live="polite">
-      <span>מהלכים: <b id="moves">0</b></span>
-      <span>זוגות: <b id="pairs">0</b>/<b id="total">0</b></span>
-    </div>
-    <div class="controls">
-      <label class="level">
-        <span class="sr-only">רמת קושי</span>
-        <select id="level" aria-label="רמת קושי">
-          <option value="6">קל · 6 זוגות</option>
-          <option value="8">בינוני · 8 זוגות</option>
-          <option value="10">קשה · 10 זוגות</option>
-        </select>
-      </label>
-      <button id="restart" class="btn" type="button">משחק חדש</button>
-    </div>
+    <div id="stars" class="stars" role="img" aria-label="זוגות שנמצאו"></div>
+    <button id="parent" class="icon-btn" type="button" aria-label="הגדרות להורים: לחיצה ארוכה">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10.4" y="1.5" width="3.2" height="5" rx="1" transform="rotate(0 12 12)"/><rect x="10.4" y="1.5" width="3.2" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10.4" y="1.5" width="3.2" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10.4" y="1.5" width="3.2" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10.4" y="1.5" width="3.2" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10.4" y="1.5" width="3.2" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10.4" y="1.5" width="3.2" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10.4" y="1.5" width="3.2" height="5" rx="1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="7"/></g><circle cx="12" cy="12" r="2.8" fill="#fff"/></svg>
+      <span class="ring" aria-hidden="true"></span>
+    </button>
+    <p id="hold-hint" class="hold-hint" role="status"></p>
   </header>
 
-  <main id="board" class="board" aria-label="לוח המשחק"></main>
+  <main id="board" class="board" aria-label="לוח המשחק">
+    <section class="zone letters" aria-label="אותיות">
+      <div class="zone-tag" aria-hidden="true">אבג</div>
+      <div id="zone-letter" class="grid"></div>
+    </section>
+    <section class="zone sounds" aria-label="צלילים">
+      <div class="zone-tag" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8.5a5 5 0 0 1 0 7"/></svg>
+      </div>
+      <div id="zone-sound" class="grid"></div>
+    </section>
+  </main>
 
   <div id="loading" class="overlay show" role="status">
     <div class="panel"><p>טוען צלילים…</p></div>
   </div>
 
+  <div id="intro" class="overlay" role="dialog" aria-modal="true" aria-label="איך משחקים">
+    <div class="panel intro">
+      <div class="demo" aria-hidden="true">
+        <div class="mini mini-letter"><span class="mini-inner"><span class="mini-back"></span><span class="mini-front">א</span></span></div>
+        <div class="plus">+</div>
+        <div class="mini mini-sound"><span class="mini-inner"><span class="mini-back"></span><span class="mini-front">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+        </span></span></div>
+        <div class="check">✓</div>
+      </div>
+      <p class="intro-text">הופכים קלף אחד מהאותיות וקלף אחד מהצלילים. אם הצליל הוא שם האות, מצאתם זוג!</p>
+      <button id="intro-go" class="btn primary play" type="button" aria-label="בואו נשחק">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="settings" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="panel settings">
+      <h2 id="settings-title">הגדרות</h2>
+      <fieldset class="levels">
+        <legend>רמת קושי</legend>
+        <label><input type="radio" name="level" value="4"> קל מאוד · 4 זוגות</label>
+        <label><input type="radio" name="level" value="6"> קל · 6 זוגות</label>
+        <label><input type="radio" name="level" value="8"> בינוני · 8 זוגות</label>
+        <label><input type="radio" name="level" value="10"> קשה · 10 זוגות</label>
+      </fieldset>
+      <p id="settings-note" class="note"></p>
+      <div class="row">
+        <button id="restart" class="btn primary" type="button">משחק חדש</button>
+        <button id="show-intro" class="btn" type="button">איך משחקים</button>
+        <button id="settings-close" class="btn" type="button">סגירה</button>
+      </div>
+    </div>
+  </div>
+
   <div id="win" class="overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
-    <div class="panel">
-      <p class="big" aria-hidden="true">🎉</p>
+    <div class="panel win">
+      <div id="win-stars" class="win-stars" aria-hidden="true"></div>
       <h2 id="win-title">כל הכבוד!</h2>
-      <p id="win-text"></p>
-      <button id="again" class="btn primary" type="button">עוד משחק</button>
+      <p id="win-text" class="note"></p>
+      <button id="again" class="btn primary play" type="button" aria-label="עוד משחק">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.6 6.4A8 8 0 1 0 20 12h-2.2a5.8 5.8 0 1 1-1.7-4.1L13 11h7V4z"/></svg>
+      </button>
     </div>
   </div>
 

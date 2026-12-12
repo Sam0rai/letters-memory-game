@@ -2,7 +2,7 @@
 // copy is served at once and refreshed from the network in the background,
 // so a changed file (a new recording, say) shows up on the next launch.
 // Bump VERSION to force every phone to drop the old cache.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `otiyot-${VERSION}`;
 
 const LETTER_IDS = ['alef', 'bet', 'gimel', 'dalet', 'he', 'vav', 'zayin', 'het',
