@@ -35,6 +35,16 @@
 
 אפשר גם להחליף רק חלק מהאותיות. אם קובץ חסר, הקלף פשוט יהיה שקט.
 
+## האתר
+
+המשחק באוויר ב־https://sam0rai.github.io/letters-memory-game/ ומוגש מהענף `gh-pages`. אחרי שינוי ב־`main` צריך לעדכן גם אותו:
+
+```bash
+git push origin main:gh-pages
+```
+
+אפשר במקום זה להגדיר ב־Settings > Pages שהאתר יוגש מ־`main`, ואז למחוק את `gh-pages`.
+
 ## הרצה מקומית
 
 ```bash
